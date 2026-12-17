@@ -23,3 +23,6 @@
 /sim/tb/tb_dws_layer_probe.vhd
 /sim/tb/tb_dws_layer_switch.vhd
 /sim/gate/tb_dws_layer_probe_gate.vhd
+
+# README files
+!README.md
