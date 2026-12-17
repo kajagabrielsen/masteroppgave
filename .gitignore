@@ -1,0 +1,25 @@
+# Ignore everything
+/*
+
+# Except these
+!/.gitignore
+!/rtl/
+!/sim/
+
+# Inside rtl and sim: only keep VHDL files
+/rtl/**
+/sim/**
+!/rtl/**/
+!/sim/**/
+!/rtl/**/*.vhd
+!/sim/**/*.vhd
+
+# Old versions
+/**/old/
+/**/old_tb/
+
+# Debug testbenches
+/sim/tb/tb_dws_layer_map.vhd
+/sim/tb/tb_dws_layer_probe.vhd
+/sim/tb/tb_dws_layer_switch.vhd
+/sim/gate/tb_dws_layer_probe_gate.vhd
