@@ -5,20 +5,6 @@ use ieee.math_real.all;
 use work.conv_package.all;
 
 -- Self-checking testbench for csa_split.
---
--- What it tests:
---   * 5x5: dout0 = sum of all 25 inputs
---   * 3x3: dout0 = sum of inputs 0..8 (window A), dout1 = sum of inputs 9..17 (window B)
---   * latency: 4 cycles in 3x3, 6 cycles in 5x5 (from the edge where din is sampled)
---   * directed extreme values (where the old csa tree failed)
---   * random values, random gaps in din_valid, random din_valid_b in 3x3
---   * dout1_valid is never high in 5x5
---   * mode switching 5x5 -> 3x3 -> 5x5 (pipeline drained between)
---   * no missing and no extra results
---
--- Expected values are computed with ordinary integer arithmetic.
--- Inputs are driven on the falling edge, outputs checked on the falling edge.
--- Requires VHDL-2008.
 
 entity tb_csa_split is
 end entity tb_csa_split;

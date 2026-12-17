@@ -1,23 +1,14 @@
---csa for NOT reconfig design, 3x3 kernel
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-use work.conv_package.all;  -- assumes t_signed_array is defined as signed(G_DIN_WIDTH-1 downto 0)
+use work.conv_package.all;
 
 -- 9-input CSA adder tree with optional truncation of K LSBs per operand before accumulation.
---
--- FIXED VERSION: all levels use the full output width (G_DOUT_WIDTH).
--- In the previous version the early levels were only 16/18/19 bits wide, and
--- the sum and carry vectors were sign-extended separately when going to a
--- wider level. That is only correct if the narrow level can hold the true
--- sum, which is not always the case (e.g. 9 x (-128 * -128) gave -49152
--- instead of 147456). With full width everywhere, the carry-save arithmetic
--- is exact modulo 2^W, and the result is correct because the final sum always
--- fits in W bits. Same tree structure and latency as before.
+
 entity csa is
   generic(
-    G_DIN_WIDTH  : natural;     -- width of the output from multiplier so 8x8 = 16 bits
-    G_DOUT_WIDTH : natural    -- accumulator/output width, for 8x8 this is 20 bits
+    G_DIN_WIDTH  : natural;   
+    G_DOUT_WIDTH : natural  
   );
   port(
     clk        : in  std_logic;
@@ -32,14 +23,13 @@ entity csa is
 end entity csa;
 
 architecture rtl of csa is
-  -- Internal accumulator width (use the output width)
-  -- All levels at full output width (see header)
+
   constant W0 : natural := G_DOUT_WIDTH;
   constant W1 : natural := G_DOUT_WIDTH;
   constant W2 : natural := G_DOUT_WIDTH;
   constant W3 : natural := G_DOUT_WIDTH;
 
-  -- Inputs sign-extended to full width
+
   signal x : t_signed_array(0 to C_KERNEL_SIZE*C_KERNEL_SIZE-1)(W0-1 downto 0);
   -- Stage 0: 9 -> 6 (3 CSAs)
   signal s10, c10, s11, c11, s12, c12 : signed(W0-1 downto 0);
@@ -64,31 +54,6 @@ architecture rtl of csa is
   -- Per-stage clock enables derived from valid pipeline
   signal ce0, ce1, ce2, ce3 : std_logic;
 
-  -- CSA3 procedure
---   procedure csa3(
---     a, b, c : in  signed;
---     signal s  : out signed;
---     signal co : out signed
--- ) is
---   -- alt inni bruker samme bredde som s/co
---     variable a_ext, b_ext, c_ext : signed(s'range);
---     variable ab, bc, ac, carry   : signed(s'range);
---   begin
---     -- sign-extend (eller truncate) inn-data til s'lengde
---     a_ext := resize(a, s'length);
---     b_ext := resize(b, s'length);
---     c_ext := resize(c, s'length);
-
---     ab    := a_ext and b_ext;
---     bc    := b_ext and c_ext;
---     ac    := a_ext and c_ext;
-
---     s     <= a_ext xor b_ext xor c_ext;
-
---     carry := ab or bc or ac;
---     co    <= carry(carry'high-1 downto carry'low) & '0';  -- shift left 1
---   end procedure;
-
 begin
 
   process(clk)
@@ -98,11 +63,6 @@ begin
         valid_reg <= (others => '0');
       else
         valid_reg <= valid_reg(2 downto 0) & din_valid;  -- shift in din_valid
-          -- ce0 <= din_valid;          -- stage 0 registers update when new inputs arrive
-          -- ce1 <= valid_reg(0);       -- stage 1 registers update one cycle later
-          -- ce2 <= valid_reg(1);       -- stage 2 registers update two cycles later
-          -- ce3 <= valid_reg(2);       -- CPA register updates three cycles later
-          -- dout_valid <= valid_reg(3);
       end if;
     end if;
   end process;
@@ -118,10 +78,6 @@ begin
     x(i) <= resize(din(i), W0);
   end generate;
 
-  -- Stage 0 (combinational) + registers
-  -- csa3(din(0), din(1), din(2), s10, c10);
-  -- csa3(din(3), din(4), din(5), s11, c11);
-  -- csa3(din(6), din(7), din(8), s12, c12);
   csa0_0 : entity work.csa3(rtl)
     generic map(
       G_DIN_WIDTH => W0
@@ -174,8 +130,6 @@ begin
   end process;
 
   -- Stage 1 (combinational) + registers
-  -- csa3(s10_r, c10_r, s11_r, t20, t21);
-  -- csa3(c11_r, s12_r, c12_r, t22, t23);
   csa1_0 : entity work.csa3(rtl)
     generic map(
       G_DIN_WIDTH => W1
@@ -215,7 +169,6 @@ begin
   end process;
 
   -- Stage 2 (combinational) + registers
-  --csa3(t20_r, t21_r, t22_r, u30, u31);
   csa2_0 : entity work.csa3(rtl)
     generic map(
       G_DIN_WIDTH => W2
@@ -242,7 +195,6 @@ begin
   end process;
 
   -- Stage 3 (combinational)
-  --csa3(u30_r, u31_r, t23_r2, v40, v41);
   csa3_0 : entity work.csa3(rtl)
     generic map(
       G_DIN_WIDTH => W3

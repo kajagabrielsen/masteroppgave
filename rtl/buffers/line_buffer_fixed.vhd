@@ -1,4 +1,3 @@
---line buffer fixed, 3x3 kernel
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

@@ -1,4 +1,3 @@
---mode-aware clock gating
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -6,7 +5,7 @@ use work.conv_package.all;
 
 entity line_buffer is
     generic(
-        G_ROW_SIZE : natural := 32 --width of input image 
+        G_ROW_SIZE : natural := 32
     );
 
     port(
@@ -47,7 +46,7 @@ begin
                 row(0)(0 to G_ROW_SIZE - 2) <= row(0)(1 to G_ROW_SIZE-1);
 
                 for r in 1 to MAX_KERNEL_SIZE-2 loop
-                    -- eldste rad (r = MAX_KERNEL_SIZE-2) brukes bare i 5x5-modus
+                    -- added for automatic clock gating by Genus
                     if r < MAX_KERNEL_SIZE-2 or kernel_mode = KERNEL_5X5 then
                         row(r)(G_ROW_SIZE-1) <= row(r-1)(0);
                         row(r)(0 to G_ROW_SIZE-2) <= row(r)(1 to G_ROW_SIZE-1);
@@ -56,7 +55,6 @@ begin
 
             elsif shift_en = '1' then
 
-            -- needed when we reach the end of the image (for padding)
 
                 row_0(0 to MAX_KERNEL_SIZE-2) <= row_0(1 to MAX_KERNEL_SIZE-1);
 
@@ -64,7 +62,7 @@ begin
                 row(0)(0 to G_ROW_SIZE-2) <= row(0)(1 to G_ROW_SIZE-1);
 
                 for r in 1 to MAX_KERNEL_SIZE-2 loop
-                    -- eldste rad (r = MAX_KERNEL_SIZE-2) brukes bare i 5x5-modus
+                -- added for automatic clock gating by Genus
                     if r < MAX_KERNEL_SIZE-2 or kernel_mode = KERNEL_5X5 then
                         row(r)(G_ROW_SIZE-1) <= row(r-1)(0);
                         row(r)(0 to G_ROW_SIZE-2) <= row(r)(1 to G_ROW_SIZE-1);

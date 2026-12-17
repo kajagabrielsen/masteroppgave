@@ -6,14 +6,9 @@ use work.conv_package.all;
 -- Clock generator, SYNTHESIS VERSION (ASAP7).
 -- Clock gates are real integrated clock gating cells (ICG) from the ASAP7 SLVT library
 --
---   clk_fast : clk_in through an ICG with enable fixed to '1'
---   clk_slow : clk_in through an ICG, every pulse in 5x5, every second in 3x3
---   phase    : toggles every fast cycle (used by serializer/deserializer)
---
--- Both clocks go through the same kind of cell, so they are balanced.
--- This also keeps zero-delay gate-level simulation free of races between
--- the two domains. The fast ICG has a constant enable, so Genus has been
--- told not to remove it (preserve / dont_touch on u_icg_fast). (This is set for both fast and slow icg).
+--  clk_fast : clk_in through an ICG with enable fixed to '1'
+--  clk_slow : clk_in through an ICG, every pulse in 5x5, every second in 3x3
+--  phase    : toggles every fast cycle (used by serializer/deserializer)
 
 entity clk_gen is
     port(
@@ -76,7 +71,7 @@ begin
         end if;
     end process;
 
-    -- slow clock: every pulse in 5x5 (and during reset), every second pulse in 3x3
+    -- slow clock
     en_slow <= '1' when kernel_mode = KERNEL_5X5 or rst = '1' else t;
 
     clk_fast <= clk_fast_i;

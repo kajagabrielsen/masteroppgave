@@ -5,20 +5,16 @@ use ieee.math_real.all;
 use work.conv_package.all;
 
 -- ===========================================================================
--- tb_stim_pkg: one fixed, realistic stimulus for ALL testbenches
--- (RTL and gate level, all design variants).
+-- One stimulus for ALL testbenches (RTL and gate level, all design variants).
 --
--- Everything is generated from fixed seeds (STIM_SEED1/2), so the data is
--- exactly the same every time, in every testbench and every simulator.
--- (ieee.math_real.uniform is fully specified by the VHDL standard.)
+-- Everything is generated from fixed seeds (STIM_SEED1/2).
 --
 -- What is generated:
 --   * Input image (8 channels, 32x32): looks like activations inside a CNN
---     after ReLU. Smooth (neighbouring pixels are correlated, as in real
---     feature maps), roughly half the values are zero, the rest 1..127.
+--     after ReLU. Smooth, roughly half the values are zero, the rest 1..127.
 --   * Weights (depthwise 8x25, pointwise 16x8): Gaussian, most values small
 --     and a few large, quantized per channel so that the largest magnitude
---     in each channel is 127 (symmetric int8, as in trained networks).
+--     in each channel is 127 (symmetric int8).
 --   * Bias: small and Gaussian, relative to the size of the accumulator.
 --     The same bias is used in both modes.
 --   * Requant scale (Q31), one per channel and mode: mean + 3 std of the

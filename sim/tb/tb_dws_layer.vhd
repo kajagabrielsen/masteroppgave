@@ -10,9 +10,7 @@ use work.tb_stim_pkg.all;
 -- RTL testbench for dws_layer.
 --
 -- Stimulus (image, weights, bias, requant scales) and the reference model come
--- from tb_stim_pkg, so every testbench (RTL and gate level) uses exactly the
--- same values. Only the random gaps in din_valid are made here, also from
--- fixed seeds.
+-- from tb_stim_pkg
 --
 -- G_TEST selects what is run:
 --   0 : 5x5 only
@@ -162,7 +160,6 @@ p_stimulus : process
     variable n_idle  : natural := 0;
     variable n_sent  : natural := 0;
 
-    -- din_valid lav i n sykluser. din holder forrige verdi (endres ikke).
     procedure insert_gap(n : natural) is
     begin
         din_valid <= '0';
@@ -298,8 +295,6 @@ end process;
 
     ---------------------------------------------------------------------------
     -- REFERANSESJEKK
-    -- Forventet utgang kommer fra tb_stim_pkg (begge moduser). Hvert bilde
-    -- sjekkes mot modusen det ble sendt i. Utgangene leses paa fallende flanke.
     ---------------------------------------------------------------------------
     p_ref_check : process
         variable p, y, x    : natural := 0;

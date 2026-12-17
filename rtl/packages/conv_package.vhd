@@ -3,7 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 package conv_package is
-    -- Configuration constants (dynamically generated)
+    -- Configuration constants
     constant MAX_KERNEL_SIZE : natural := 5;
     constant C_KERNEL_SIZE : natural := 3;
     constant C_DIN_WIDTH : natural := 8;
@@ -11,7 +11,7 @@ package conv_package is
     constant C_DOUT_WIDTH : natural := 20;
 
 
-    -- Array types (widths adjust automatically)
+    -- Array types
     type t_signed_array is array (natural range <>) of signed;
     type t_2D_signed_array is array(natural range <>) of t_signed_array;
     type t_3D_signed_array is array(natural range <>) of t_2D_signed_array;

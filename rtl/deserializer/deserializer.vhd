@@ -4,29 +4,10 @@ use ieee.numeric_std.all;
 use work.conv_package.all;
 
 -- Deserializer: the opposite of the serializer in depthwise_conv.
--- Sits at the input of dws_layer, in the FAST clock domain.
+-- Sits at the input of dws_layer, in the fast clock domain.
 --
 -- In:  one pixel (all channels) per din_valid, at most one per fast cycle.
 -- Out: to the slow domain.
---
--- 5x5 mode: just a register. dout0 = the pixel, dout_valid = din_valid.
---           (clk_slow = clk_fast, so every fast edge is also a slow edge.)
---
--- 3x3 mode: collects two pixels into a pair.
---           dout0 = pixel x (the first, even column), dout1 = pixel x+1.
---           When the second pixel of a pair arrives, the pair is loaded and
---           dout_valid goes high. It stays high until the slow domain has
---           taken the pair, which happens on the next fast edge where
---           phase = '1' (= a slow clock edge, see clk_gen). Then it is cleared,
---           so the slow domain sees each pair exactly once.
---           A pair can never be lost: the next pair needs at least two more
---           fast cycles, and there is a slow edge in every two fast cycles.
---           dout_sof comes with the pair that starts the frame, dout_eof with
---           the pair that ends it. They are cleared together with dout_valid.
---           din_sof always marks the first pixel of a pair. The row width must
---           be even, so pairs never span two rows.
---
--- kernel_mode must only change between frames (when nothing is in flight).
 
 entity deserializer is
     generic(
@@ -87,15 +68,12 @@ begin
                 -- 3x3: build pairs
                 ---------------------------------------------------------------
 
-                -- 1) the slow domain takes the pair on this edge: clear the flags
-                --    (may be overwritten below if a new pair completes on the same edge)
                 if phase = '1' then
                     dout_valid <= '0';
                     dout_sof   <= '0';
                     dout_eof   <= '0';
                 end if;
 
-                -- 2) new pixel
                 if din_valid = '1' then
                     if have_first = '0' or din_sof = '1' then
                         -- first pixel of a pair: store it

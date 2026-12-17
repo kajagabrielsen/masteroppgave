@@ -1,4 +1,3 @@
---BASELINE
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -184,7 +183,6 @@ begin
                         pad_en <= '0';
                         active_frame <= '0';
                         
-                        --if row_count = 1 and col_count = 1 and din_valid = '1' then
                         if row_count = PAD and col_count = PAD and din_valid = '1' then
                             state <= GENERATE_WINDOW;
                             active_frame <= '1';
@@ -231,7 +229,6 @@ begin
 
                         if win_x = G_IN_ROW_SIZE - 1  and win_y = G_IN_ROW_SIZE - 1 then
                             if frame_loading = '1' then
-                                --if row_count = 1 and col_count = 1 and din_valid = '1'then
                                 if row_count = PAD and col_count = PAD and din_valid = '1' then
                                     state <= GENERATE_WINDOW;
                                 elsif din_valid = '1' then

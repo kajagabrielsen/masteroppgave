@@ -3,12 +3,9 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
-
--- BASELINE (variant 2/3): the original reconfigurable layer.
--- One clock for everything, 3x3 mode uses the centre 3x3 of the 5x5 hardware,
--- one window per cycle (no parallel windows, no clk_gen, no deserializer).
 entity dws_layer is
     generic(
+        G_STRIDE_2      : boolean := FALSE;
         G_IN_ROW_SIZE   : natural := 32;
         G_OUT_ROW_SIZE  : natural := 32;
         G_IN_CHANNELS   : natural := 8;
@@ -18,12 +15,11 @@ entity dws_layer is
         rst               : in std_logic;
         clk               : in std_logic;
 
-        kernel_mode       : in t_kernel_mode := KERNEL_3X3;
         din_sof           : in std_logic;
         din_eof           : in std_logic;  
         din_valid         : in std_logic;
         din               : in t_signed_array(0 to G_IN_CHANNELS - 1)(C_DIN_WIDTH - 1 downto 0); 
-        depth_weight      : in t_signed_array(0 to G_IN_CHANNELS * MAX_KERNEL_SIZE * MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH - 1 downto 0);
+        depth_weight      : in t_signed_array(0 to G_IN_CHANNELS * C_KERNEL_SIZE * C_KERNEL_SIZE - 1)(C_DIN_WIDTH - 1 downto 0);
         depth_bias        : in t_signed_array(0 to G_IN_CHANNELS - 1)(C_DOUT_WIDTH - 1 downto 0);
         depth_scalar      : in t_signed_array(0 to G_IN_CHANNELS - 1)(31 downto 0);
         point_weight      : in t_2D_signed_array(0 to G_OUT_CHANNELS - 1)(0 to G_IN_CHANNELS - 1)(C_DIN_WIDTH - 1 downto 0);
@@ -49,13 +45,13 @@ architecture structural of dws_layer is
 
     --LINE BUFFER
     signal shift_en         : std_logic;
-    signal dout_line_buffer : t_2D_signed_array(0 to G_IN_CHANNELS - 1)(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH - 1 downto 0);
+    signal dout_line_buffer : t_2D_signed_array(0 to G_IN_CHANNELS - 1)(0 to C_KERNEL_SIZE*C_KERNEL_SIZE - 1)(C_DIN_WIDTH - 1 downto 0);
 
     --PADDING
     signal padding_valid    : std_logic_vector(0 to G_IN_CHANNELS - 1);
-    signal pad_sel          : std_logic_vector(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1);
+    signal pad_sel          : std_logic_vector(0 to C_KERNEL_SIZE*C_KERNEL_SIZE - 1);
     signal pad_en           : std_logic;
-    signal window           : t_2D_signed_array(0 to G_IN_CHANNELS - 1)(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1 )(C_DIN_WIDTH - 1 downto 0);
+    signal window           : t_2D_signed_array(0 to G_IN_CHANNELS - 1)(0 to C_KERNEL_SIZE*C_KERNEL_SIZE - 1 )(C_DIN_WIDTH - 1 downto 0);
 
     attribute keep : boolean;
     attribute keep of din_reg : signal is true;
@@ -78,8 +74,9 @@ begin
         end if;
     end process p_out;
 
-    cu : entity work.conv_cu(rtl) 
+    cu : entity work.conv_cu_padding(rtl) 
         generic map (
+            G_STRIDE_2      => G_STRIDE_2,
             G_IN_ROW_SIZE   => G_IN_ROW_SIZE,
             G_OUT_ROW_SIZE  => G_OUT_ROW_SIZE
         )
@@ -107,7 +104,6 @@ begin
         port map(
             clk             => clk,
             rst             => rst,
-            kernel_mode     => kernel_mode,
             din_valid       => padding_valid(0),
             din             => window,
             depth_weight    => depth_weight,
@@ -136,7 +132,7 @@ begin
 
         line_buffer : entity work.line_buffer(rtl)
             generic map(
-                G_ROW_SIZE     => G_IN_ROW_SIZE
+                G_ROW_SIZE => G_IN_ROW_SIZE 
             )
             port map (
                 clk         => clk,

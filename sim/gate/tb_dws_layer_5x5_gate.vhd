@@ -7,17 +7,8 @@ use std.env.all;
 use work.conv_package.all;
 use work.tb_stim_pkg.all;
 
--- Gate-level testbench, 5x5 mode, for the synthesized dws_layer netlist.
---
--- Stimulus (image, weights, bias, requant scales) and the reference model come
--- from tb_stim_pkg, so every testbench (RTL and gate level, all design
--- variants) uses exactly the same values. The random gaps in din_valid are
--- made here from fixed seeds, the same way in every testbench.
---
--- Stimulus is written on the FALLING clock edge, so the inputs are stable
--- half a period before the circuit reads them on the rising edge. Important
--- in gate-level simulation (avoids races and hold violations in the cell
--- models).
+-- Gate-level testbench, 5x5 mode, for the synthesized dws_layer netlist
+-- Stimulus (image, weights, bias, requant scales) and the reference model come from tb_stim_pkg
 
 entity tb_dws_layer_5x5 is
 end entity;
@@ -74,7 +65,6 @@ begin
     -- DUT
     --------------------------
 
-    -- Gate-level: wrapper rundt den syntetiserte netlisten
     dut : entity work.dws_layer_gate(wrap)
         port map(
             rst             => rst,
@@ -126,7 +116,6 @@ p_stimulus : process
     variable n_valid : natural := 0;
     variable n_idle  : natural := 0;
 
-    -- din_valid lav i n sykluser. din holder forrige verdi (endres ikke).
     procedure insert_gap(n : natural) is
     begin
         din_valid <= '0';
@@ -143,7 +132,6 @@ p_stimulus : process
         for row in 0 to N-1 loop
             for col in 0 to N-1 loop
 
-                -- Tilfeldig pause foer denne pikselen
                 uniform(seed1, seed2, rnd);
                 if rnd < real(C_GAP_PERCENT) / 100.0 then
                     uniform(seed1, seed2, rnd);

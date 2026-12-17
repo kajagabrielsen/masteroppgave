@@ -3,10 +3,9 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
-
 entity adder_tree is
     generic(
-        G_NUM_INPUTS    : natural := 8;          --Must be a power of two
+        G_NUM_INPUTS    : natural := 8;      
         G_DIN_WIDTH     : natural := 20
     );
 
@@ -24,10 +23,8 @@ entity adder_tree is
 end entity adder_tree;
 
 architecture rtl of adder_tree is
-    --CONSTANTS
     constant STAGES : natural := clog2(G_NUM_INPUTS);
 
-    --SIGNALS
     signal valid_reg : std_logic_vector(clog2(G_NUM_INPUTS) downto 0);
     signal stage_sums : t_2D_signed_array(0 to STAGES)(0 to G_NUM_INPUTS - 1)(G_DIN_WIDTH + clog2(G_NUM_INPUTS) - 1 downto 0);
 

@@ -4,19 +4,7 @@ use ieee.numeric_std.all;
 use ieee.math_real.all;
 use work.conv_package.all;
 
--- Self-checking testbench for conv_cu.
---
--- Phase 1 (5x5): the new conv_cu must behave exactly like the original
---                (conv_cu_orig), cycle by cycle, on all outputs.
--- Both phases : every pad_en pulse is checked against a model:
---                windows must come in order (row by row), and pad_sel must
---                mark exactly the window positions that are outside the image.
---                5x5: centres x = 0,1,2,...   3x3: window A centres x = 0,2,4,...
---                     (in 3x3 the window A centre is in column 1 of the 5x5 grid)
--- Phase 2 (3x3): one pixel pair per din_valid.
---
--- Random gaps in din_valid. Several frames per phase.
--- Single clock here (clk_mac = clk), the clock domains are tested elsewhere.
+-- Self-checking testbench for conv_cu
 
 
 entity tb_conv_cu is
@@ -150,7 +138,7 @@ begin
     wait until falling_edge(clk);
 
     if kernel_mode /= last_mode then
-      k_ev := 0;                       -- new mode: windows start from (0,0)
+      k_ev := 0;                     
       last_mode := kernel_mode;
     end if;
 

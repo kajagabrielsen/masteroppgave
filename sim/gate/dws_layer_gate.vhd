@@ -1,14 +1,7 @@
 -- ===========================================================================
--- dws_layer_gate: VHDL-wrapper for gate-level-simulering.
---
--- Pakker array-portene fra testbenken inn i flate busser og kobler dem til
--- Verilog-wrapperen dws_layer_km_bus_wrap, som igjen instansierer den
--- syntetiserte netlisten (dws_layer.v). Netlistens portnavn (din_0_,
--- point_weight_13__4_ ...) er ikke lovlige VHDL-navn, derfor mellomleddet
--- i Verilog.
---
--- Hierarki: dut (denne) -> u_bus (Verilog-wrapper) -> u_dut (netlisten)
--- kernel_mode i netlisten: KERNEL_3X3 = '0', KERNEL_5X5 = '1'
+-- dws_layer_gate: VHDL wrapper for gate-level simulation.
+-- Hierarchy: dut (this) -> u_bus (Verilog wrapper) -> u_dut (netlist)
+-- kernel_mode in the netlist: KERNEL_3X3 = '0', KERNEL_5X5 = '1'
 -- ===========================================================================
 library ieee;
 use ieee.std_logic_1164.all;

@@ -3,7 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
---With the pointwise convolution we combine the input channels from the depthwise convolution
+--Same in all designs
 
 entity pointwise_conv is
     generic(
@@ -32,7 +32,6 @@ constant C_BIAS_WIDTH : natural := C_DOUT_WIDTH + clog2(G_IN_CHANNELS) + 1;
 
 
 signal product : t_2D_signed_array(0 to G_OUT_CHANNELS - 1)(0 to G_IN_CHANNELS - 1)(C_DIN_WIDTH*2 - 1 downto 0);
---signal product_valid : t_std_logic_vector_array(0 to G_OUT_CHANNELS - 1)(G_IN_CHANNELS - 1 downto 0);
 signal product_valid : std_logic;
 
 signal adder_out : t_signed_array(0 to G_OUT_CHANNELS - 1)(2*C_DIN_WIDTH + clog2(G_IN_CHANNELS)  - 1 downto 0);
@@ -94,7 +93,6 @@ begin
                     for out_ch in 0 to G_OUT_CHANNELS - 1 loop
                         bias_add(out_ch) <=  resize(adder_out(out_ch), C_BIAS_WIDTH) + resize(bias(out_ch), C_BIAS_WIDTH);
                     end loop;
-                    --bias_valid <= '1';
                 else 
                     --bias_valid <= '0';
                 end if;
@@ -119,7 +117,6 @@ begin
                             req_din(out_ch) <= resize(bias_add(out_ch), 32);
                         end if;
                     end loop;
-                    --req_din_valid <= '1'; 
                 end if;
             end if;
         end if;
@@ -142,7 +139,6 @@ begin
             );
     end generate gen_req;
 
-    --dout_valid <= all_valid(req_dout_valid);
     dout_valid <= req_dout_valid(0);
 
 end architecture rtl;

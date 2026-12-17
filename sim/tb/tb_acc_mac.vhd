@@ -4,25 +4,7 @@ use ieee.numeric_std.all;
 use ieee.math_real.all;
 use work.conv_package.all;
 
--- Self-checking testbench for acc_mac (multipliers + input muxes + csa_split).
---
--- What it tests:
---   * 5x5: dout = sum over all 25 positions of din_act(i) * din_weight(i)
---   * 3x3: dout  = window A = act at rows 1-3, cols 0-2  times the 9 weights
---          dout1 = window B = act at rows 1-3, cols 1-3  times the same 9 weights
---          (index in the 5x5 grid = row*5 + col)
---   * in 3x3 mode the unused positions get random values, to check that
---     they really are ignored
---   * latency: 5 cycles in 3x3, 7 cycles in 5x5 (from the edge where din is sampled)
---   * directed extreme values (-128 / 127)
---   * random values, random gaps in din_valid, random din_valid_b in 3x3
---   * dout1_valid is never high in 5x5
---   * mode switching 5x5 -> 3x3 -> 5x5 (pipeline drained between)
---   * no missing and no extra results
---
--- Expected values are computed with ordinary integer arithmetic.
--- Inputs are driven on the falling edge, outputs checked on the falling edge.
--- Requires VHDL-2008.
+-- Self-checking testbench for acc_mac (multipliers + input muxes + csa_split)
 
 entity tb_acc_mac is
 end entity tb_acc_mac;

@@ -1,4 +1,3 @@
---baseline WITH mode aware clock gating
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -24,32 +23,27 @@ architecture rtl of acc_mac is
     signal product_valid    : std_logic;
     signal product          : t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH + C_WEIGHT_WIDTH - 1 downto 0);
     signal product_reg      : t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH + C_WEIGHT_WIDTH - 1 downto 0);
-    signal product_masked   : t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH + C_WEIGHT_WIDTH - 1 downto 0);
+    signal act_iso    : t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH - 1 downto 0);
+    signal weight_iso : t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_WEIGHT_WIDTH - 1 downto 0);
+
 begin
-
---Multiply with kernel
-gen_mul : for i in 0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1 generate
-        product(i) <= din_act(i) * din_weight(i);
-end generate;
-
-gen_mask_r : for r in 0 to MAX_KERNEL_SIZE-1 generate
-    gen_mask_c : for c in 0 to MAX_KERNEL_SIZE-1 generate
-
-        constant IDX : integer := r*MAX_KERNEL_SIZE + c;
-
+--MUX that sets the outer values to 0 when kernel size is 3 and does the multiplication
+gen_iso_r : for r in 0 to MAX_KERNEL_SIZE-1 generate
+    gen_iso_c : for c in 0 to MAX_KERNEL_SIZE-1 generate
+        constant IDX     : integer := r*MAX_KERNEL_SIZE + c;
+        constant OFS     : integer := (MAX_KERNEL_SIZE - 3) / 2;
+        constant IS_CORE : boolean := r >= OFS and r < OFS + 3 and
+                                      c >= OFS and c < OFS + 3;
+        signal tap_en    : std_logic;
     begin
+        tap_en <= '1' when kernel_mode = KERNEL_5X5 or IS_CORE else '0';
 
-        product_masked(IDX) <= product_reg(IDX)
-            when (
-                kernel_mode = KERNEL_5X5
-                or --keeping only the middle values if kernel_mode = KERNEL_3X3
-                (r >= 1 and r <= 3 and
-                 c >= 1 and c <= 3)
-            )
-            else (others => '0');
+        act_iso(IDX)    <= din_act(IDX)    when tap_en = '1' else (others => '0');
+        weight_iso(IDX) <= din_weight(IDX) when tap_en = '1' else (others => '0');
 
-    end generate gen_mask_c;
-end generate gen_mask_r;
+        product(IDX) <= act_iso(IDX) * weight_iso(IDX);
+    end generate;
+end generate;
 
 p_multiply: process(clk)
     begin
@@ -57,15 +51,9 @@ p_multiply: process(clk)
 
             product_valid <= din_valid;
             
-            for r in 0 to MAX_KERNEL_SIZE-1 loop
-                for c in 0 to MAX_KERNEL_SIZE-1 loop
-                    -- outer registers only load in 5x5 mode (clock gated in 3x3)
-                    if din_valid = '1' and (kernel_mode = KERNEL_5X5 or
-                       (r >= 1 and r <= 3 and c >= 1 and c <= 3)) then
-                        product_reg(r*MAX_KERNEL_SIZE + c) <= product(r*MAX_KERNEL_SIZE + c);
-                    end if;
-                end loop;
-            end loop;
+            if din_valid = '1' then
+                product_reg <= product;
+            end if; 
 
             if rst = '1' then
                 product_valid <= '0';
@@ -84,9 +72,9 @@ accumulate :    entity work.csa(rtl)
                             clk         => clk,
                             rst         => rst,
                             din_valid   => product_valid, 
-                            din         => product_masked,
+                            din         => product_reg,
                             dout_valid  => dout_valid,
                             dout        => dout
                     );
 
-end architecture rtl;
+end architecture rtl;    

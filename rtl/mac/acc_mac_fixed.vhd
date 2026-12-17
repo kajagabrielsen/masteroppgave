@@ -1,4 +1,3 @@
---NOT reconfig, 3x3 kernel
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -27,7 +26,6 @@ begin
 
 --Multiply with kernel
 gen_mul : for i in 0 to C_KERNEL_SIZE*C_KERNEL_SIZE - 1 generate 
-    --product(i) <= resize((signed('0'&din_act(i))) * din_weight(i), C_DIN_WIDTH * 2);
     product(i) <= din_act(i) * din_weight(i); 
 end generate;
 

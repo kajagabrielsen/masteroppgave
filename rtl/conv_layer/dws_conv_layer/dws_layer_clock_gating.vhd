@@ -1,13 +1,9 @@
---mode-aware clock gating
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
 
--- the original reconfigurable layer with mode aware clock gating.
--- One clock for everything, 3x3 mode uses the centre 3x3 of the 5x5 hardware,
--- one window per cycle (no parallel windows, no clk_gen, no deserializer).
 entity dws_layer is
     generic(
         G_IN_ROW_SIZE   : natural := 32;

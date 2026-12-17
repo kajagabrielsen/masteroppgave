@@ -3,13 +3,12 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
--- 25-input pipelined CSA adder tree (MAX_KERNEL_SIZE = 5).
-
+-- 25-input pipelined CSA adder tree
 
 entity csa is
   generic(
-    G_DIN_WIDTH  : natural;     -- width of the output from multiplier so 8x8 = 16 bits
-    G_DOUT_WIDTH : natural      -- accumulator/output width, for 8x8 this is 20 bits
+    G_DIN_WIDTH  : natural;
+    G_DOUT_WIDTH : natural
   );
   port(
     clk        : in  std_logic;
@@ -24,7 +23,7 @@ entity csa is
 end entity csa;
 
 architecture rtl of csa is
-  -- All levels at full output width (see header)
+  -- All levels at full output width
   constant W0 : natural := G_DOUT_WIDTH;
   constant W1 : natural := G_DOUT_WIDTH;
   constant W2 : natural := G_DOUT_WIDTH;
@@ -36,12 +35,12 @@ architecture rtl of csa is
   -- Stage 0: 24 inputs -> 16 (8 CSAs), din(24) passes through
   signal stage0   : t_signed_array(0 to 15)(W0-1 downto 0);
   signal stage0_r : t_signed_array(0 to 15)(W0-1 downto 0);
-  signal din24_r  : signed(W0-1 downto 0);                     -- NY: din(24) forsinket (ce0)
+  signal din24_r  : signed(W0-1 downto 0);                  
 
   -- Stage 1: 17 -> 12 (5 CSAs + stage0_r(14),(15) pass through)
   signal stage1   : t_signed_array(0 to 9)(W1-1 downto 0);
   signal stage1_r : t_signed_array(0 to 9)(W1-1 downto 0);
-  signal stage0_p : t_signed_array(0 to 1)(W0-1 downto 0);     -- NY: stage0_r(14),(15) forsinket (ce1)
+  signal stage0_p : t_signed_array(0 to 1)(W0-1 downto 0);
 
   -- Stage 2: 12 -> 8 (4 CSAs)
   signal stage2   : t_signed_array(0 to 7)(W2-1 downto 0);
@@ -50,7 +49,7 @@ architecture rtl of csa is
   -- Stage 3: 8 -> 6 (2 CSAs + stage2_r(6),(7) pass through)
   signal stage3   : t_signed_array(0 to 3)(W3-1 downto 0);
   signal stage3_r : t_signed_array(0 to 3)(W3-1 downto 0);
-  signal stage2_p : t_signed_array(0 to 1)(W2-1 downto 0);     -- NY: stage2_r(6),(7) forsinket (ce3)
+  signal stage2_p : t_signed_array(0 to 1)(W2-1 downto 0);
 
   -- Stage 4: 6 -> 4 (2 CSAs)
   signal stage4   : t_signed_array(0 to 3)(W3-1 downto 0);
@@ -59,7 +58,7 @@ architecture rtl of csa is
   -- Stage 5: 4 -> 3 (1 CSA + stage4_r(3) pass through)
   signal stage5   : t_signed_array(0 to 1)(W3-1 downto 0);
   signal stage5_r : t_signed_array(0 to 1)(W3-1 downto 0);
-  signal stage4_p : signed(W3-1 downto 0);                     -- NY: stage4_r(3) forsinket (ce5)
+  signal stage4_p : signed(W3-1 downto 0);
 
   -- Stage 6: 3 -> 2 (1 CSA)
   signal stage6   : t_signed_array(0 to 1)(W3-1 downto 0);
@@ -94,8 +93,6 @@ begin
   ce5 <= valid_reg(4);       -- stage 5 registers
   ce6 <= valid_reg(5);       -- final CPA register (dout_r)
 
-  -- dout_r oppdateres paa ce6 = valid_reg(5), og er gyldig i syklusen etter,
-  -- naar valid_reg(6) er '1'. (Var valid_reg(7), en syklus for sent.)
   dout_valid <= valid_reg(6);
 
 -- Sign extension of the inputs
@@ -137,7 +134,7 @@ begin
 -- STAGE 1 (combinational) + registers
   csa1_0 : entity work.csa3(rtl) generic map(G_DIN_WIDTH => W1)
     port map(
-      a  => resize(din24_r, W1),                   -- RETTET: var din(24) (uregistrert)
+      a  => resize(din24_r, W1),                  
       b  => resize(stage0_r(0), W1),
       c  => resize(stage0_r(1), W1),
       s  => stage1(0),
@@ -164,7 +161,7 @@ begin
         stage0_p <= (others => (others => '0'));
       elsif ce1 = '1' then
         stage1_r <= stage1;
-        stage0_p <= stage0_r(14 to 15);            -- NY
+        stage0_p <= stage0_r(14 to 15); 
       end if;
     end if;
   end process;
@@ -172,8 +169,8 @@ begin
 -- STAGE 2 (combinational) + registers
   csa2_0 : entity work.csa3(rtl) generic map(G_DIN_WIDTH => W2)
     port map(
-      a  => resize(stage0_p(0), W2),               -- RETTET: var stage0_r(14)
-      b  => resize(stage0_p(1), W2),               -- RETTET: var stage0_r(15)
+      a  => resize(stage0_p(0), W2),        
+      b  => resize(stage0_p(1), W2),              
       c  => resize(stage1_r(0), W2),
       s  => stage2(0),
       co => stage2(1)
@@ -215,7 +212,7 @@ begin
         stage2_p <= (others => (others => '0'));
       elsif ce3 = '1' then
         stage3_r <= stage3;
-        stage2_p <= stage2_r(6 to 7);              -- NY
+        stage2_p <= stage2_r(6 to 7);            
       end if;
     end if;
   end process;
@@ -223,8 +220,8 @@ begin
 -- STAGE 4 (combinational) + registers
   csa4_0 : entity work.csa3(rtl) generic map(G_DIN_WIDTH => W3)
     port map(
-      a  => resize(stage2_p(0), W3),               -- RETTET: var stage2_r(6)
-      b  => resize(stage2_p(1), W3),               -- RETTET: var stage2_r(7)
+      a  => resize(stage2_p(0), W3),         
+      b  => resize(stage2_p(1), W3),            
       c  => resize(stage3_r(0), W3),
       s  => stage4(0),
       co => stage4(1)
@@ -257,7 +254,7 @@ begin
         stage4_p <= (others => '0');
       elsif ce5 = '1' then
         stage5_r <= stage5;
-        stage4_p <= stage4_r(3);                   -- NY
+        stage4_p <= stage4_r(3);             
       end if;
     end if;
   end process;
@@ -265,7 +262,7 @@ begin
 -- STAGE 6 (combinational)
   csa6_0 : entity work.csa3(rtl) generic map(G_DIN_WIDTH => W3)
     port map(
-      a  => resize(stage4_p, W3),                  -- RETTET: var stage4_r(3)
+      a  => resize(stage4_p, W3),               
       b  => resize(stage5_r(0), W3),
       c  => resize(stage5_r(1), W3),
       s  => stage6(0),

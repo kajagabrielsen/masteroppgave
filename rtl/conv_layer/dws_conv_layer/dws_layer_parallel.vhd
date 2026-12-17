@@ -3,23 +3,6 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
--- Depthwise-separable convolution layer.
---
--- Clock domains (both clocks come from clk_gen):
---   slow domain (clk_slow): input register, conv_cu control, line buffers,
---                           padding and the acc_mac units.
---                           f in 5x5 mode, f/2 in 3x3 mode.
---   fast domain (clk_fast): deserializer, serializer, bias, ReLU,
---                           requantization, pointwise_conv, conv_cu output
---                           counters and the output register. Always f.
---
--- Interface (the same in both modes, and the same as the original layer):
---   one pixel (all channels) per din_valid, at most one per clk cycle in,
---   one pixel per dout_valid out.
---   In 3x3 mode the deserializer builds pixel pairs for the slow domain, and
---   the serializer in depthwise_conv splits the results again.
---   G_IN_ROW_SIZE must be even.
-
 entity dws_layer is
     generic(
         G_IN_ROW_SIZE   : natural := 32;

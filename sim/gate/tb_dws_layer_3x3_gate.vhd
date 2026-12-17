@@ -8,16 +8,7 @@ use work.conv_package.all;
 use work.tb_stim_pkg.all;
 
 -- Gate-level testbench, 3x3 mode, for the synthesized dws_layer netlist.
---
--- Stimulus (image, weights, bias, requant scales) and the reference model come
--- from tb_stim_pkg, so every testbench (RTL and gate level, all design
--- variants) uses exactly the same values. The random gaps in din_valid are
--- made here from fixed seeds, the same way in every testbench.
---
--- Stimulus is written on the FALLING clock edge, so the inputs are stable
--- half a period before the circuit reads them on the rising edge. Important
--- in gate-level simulation (avoids races and hold violations in the cell
--- models).
+-- Stimulus (image, weights, bias, requant scales) and the reference model come from tb_stim_pkg
 
 entity tb_dws_layer_3x3 is
 end entity;
@@ -29,7 +20,7 @@ architecture sim of tb_dws_layer_3x3 is
     constant C_MODE     : t_kernel_mode := KERNEL_3X3;
 
     ---------------------------
-    -- Pauser i din_valid
+    -- Pauses in din_valid
     ---------------------------
     constant C_GAP_PERCENT : natural  := 20;
     constant C_MAX_GAP     : positive := 4;
@@ -65,7 +56,7 @@ architecture sim of tb_dws_layer_3x3 is
 
     signal dout : t_signed_array(0 to C_TB_OUT_CH - 1)(C_DIN_WIDTH-1 downto 0);
 
-    -- Referansesjekk
+    -- Reference check
     signal frames_checked  : natural := 0;
 
 begin
@@ -74,7 +65,6 @@ begin
     -- DUT
     --------------------------
 
-    -- Gate-level: wrapper rundt den syntetiserte netlisten
     dut : entity work.dws_layer_gate(wrap)
         port map(
             rst             => rst,
@@ -126,7 +116,6 @@ p_stimulus : process
     variable n_valid : natural := 0;
     variable n_idle  : natural := 0;
 
-    -- din_valid lav i n sykluser. din holder forrige verdi (endres ikke).
     procedure insert_gap(n : natural) is
     begin
         din_valid <= '0';
@@ -143,7 +132,6 @@ p_stimulus : process
         for row in 0 to N-1 loop
             for col in 0 to N-1 loop
 
-                -- Tilfeldig pause foer denne pikselen
                 uniform(seed1, seed2, rnd);
                 if rnd < real(C_GAP_PERCENT) / 100.0 then
                     uniform(seed1, seed2, rnd);
@@ -188,13 +176,12 @@ begin
     din_sof   <= '0';
     din_eof   <= '0';
 
-    -- Vent til referansesjekken har sjekket alle bilder (maks 20 us)
     if frames_checked /= C_NUM_FRAMES then
         wait until frames_checked = C_NUM_FRAMES for 20 us;
     end if;
     if frames_checked /= C_NUM_FRAMES then
-        report "TIMEOUT: bare " & integer'image(frames_checked) & " av " &
-               integer'image(C_NUM_FRAMES) & " bilder ble sjekket" severity warning;
+        report "TIMEOUT: only " & integer'image(frames_checked) & " of " &
+               integer'image(C_NUM_FRAMES) & " frames was checked" severity warning;
     end if;
     wait for 20 ns;
 
@@ -211,8 +198,7 @@ end process;
 
 
     ---------------------------------------------------------------------------
-    -- REFERANSESJEKK
-    -- Forventet utgang kommer fra tb_stim_pkg. Utgangene leses paa fallende flanke.
+    -- REFERENCE CHECK
     ---------------------------------------------------------------------------
     p_ref_check : process
         variable p, y, x    : natural := 0;

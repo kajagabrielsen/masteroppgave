@@ -1,28 +1,7 @@
---parallel
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
-
--- Control unit for the line buffer and the window/padding control.
---
--- 5x5 mode: unchanged. One pixel per din_valid, the window moves one column per step.
---
--- 3x3 mode: one pixel PAIR per din_valid (pixel x and x+1, x even), the line
---           buffer shifts two columns per step, and each step gives two windows.
---           * col_count and win_x step by 2.
---           * win_x is the centre of window A (pixel x, always even).
---             After a pair is shifted in, window A is centred in column 1 of the
---             5x5 window (not column 2), so pad_sel uses a column offset of +1.
---             pad_sel then covers both windows: A (cols 0-2) and B (cols 1-3).
---           * G_IN_ROW_SIZE must be even.
---
--- Two clocks (same names as in depthwise_conv):
---   clk_mac : control, same clock as the line buffer and acc_mac (clk_slow from clk_gen)
---   clk     : output side, counts the results after the serializer (clk_fast from clk_gen)
--- In 5x5 mode both run at the same frequency.
---
--- kernel_mode must only change when the unit is idle (between layers).
 
 entity conv_cu is
     generic (

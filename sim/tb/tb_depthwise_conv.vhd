@@ -4,18 +4,7 @@ use ieee.numeric_std.all;
 use ieee.math_real.all;
 use work.conv_package.all;
 
--- Self-checking testbench for depthwise_conv with two clock domains.
---
--- DUT : new depthwise_conv. In 3x3 mode acc_mac runs on clk_slow (f/2) and
---       gets one 3x4 region (two neighbouring windows) per slow cycle.
---       The serializer feeds bias/ReLU/req on clk_fast.
--- REF : the previous depthwise_conv (one clock, one window per fast cycle),
---       here called depthwise_conv_ref. It gets the same two windows one by one,
---       each placed where acc_mac reads window A in 3x3 mode (rows 1-3, cols 0-2).
---
--- Both must produce exactly the same stream of output pixels, in the same order.
--- Phase 1: 3x3 (pairs, with random gaps). Phase 2: 5x5. Phase 3: 3x3 again.
--- Requires VHDL-2008.
+-- Self-checking testbench for depthwise_conv with two clock domains
 
 entity tb_depthwise_conv is
 end entity tb_depthwise_conv;
@@ -158,12 +147,11 @@ begin
             region(i) := rnd(-128, 127);
           end loop;
 
-          -- falling edge of the slow clock = also a falling edge of the fast clock
           wait until falling_edge(clk_slow);
 
           for c in 0 to CH - 1 loop
             for p in 0 to NW - 1 loop
-              dut_din(c)(p) <= to_signed(rnd(-128, 127), C_DIN_WIDTH);   -- unused positions: junk
+              dut_din(c)(p) <= to_signed(rnd(-128, 127), C_DIN_WIDTH);   
               ref_din(c)(p) <= to_signed(rnd(-128, 127), C_DIN_WIDTH);
             end loop;
             for r in 0 to 2 loop

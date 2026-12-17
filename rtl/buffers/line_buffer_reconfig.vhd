@@ -1,4 +1,3 @@
---baseline
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -6,7 +5,7 @@ use work.conv_package.all;
 
 entity line_buffer is
     generic(
-        G_ROW_SIZE : natural := 32 --width of input image 
+        G_ROW_SIZE : natural := 32
     );
 
     port(

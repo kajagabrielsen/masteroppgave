@@ -1,38 +1,18 @@
---parallel design
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
 -- 25 multipliers + split CSA tree.
---
--- 5x5 mode: multiplier i computes din_act(i) * din_weight(i), all 25 summed.
---
--- 3x3 mode: two horizontally adjacent 3x3 windows (pixel x and x+1) per cycle,
---           sharing the same 9 weights.
---   Input contract in 3x3 mode (indices in the 5x5 grid, idx = r*5 + c):
---     din_act    rows 1-3, cols 0-3  (5-8, 10-13, 15-18) : the 3x4 input region
---     din_weight rows 1-3, cols 1-3  (6-8, 11-13, 16-18) : the 9 weights (as before)
---     all other positions are ignored.
---   Window A = pixel x   = act cols 0-2 (centre at col 1)
---   Window B = pixel x+1 = act cols 1-3 (centre at col 2)
---   Why cols 0-3: after the line buffer has shifted in a pixel pair
---   (x+2, x+3), the newest pixel x+3 is in col 4, so x is in col 1 and
---   x+1 in col 2.
---   Window B uses the centre multipliers directly (no muxes).
---   Window A uses 9 of the outer multipliers.
---   The remaining 7 outer multipliers get zero on both inputs (operand
---   isolation at the multiplier inputs, so they do not toggle).
 
 entity acc_mac is
     port(
         clk         : in  std_logic;
         rst         : in  std_logic;
 
-        kernel_mode : in  t_kernel_mode;   -- change only when the pipeline is empty
+        kernel_mode : in  t_kernel_mode;
         din_valid   : in  std_logic;       -- window A / 5x5 valid
-        din_valid_b : in  std_logic;       -- window B valid (3x3 mode; low for the
-                                           -- last pixel of a row with odd width)
+        din_valid_b : in  std_logic;       -- window B valid
         din_act     : in  t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_DIN_WIDTH - 1 downto 0);
         din_weight  : in  t_signed_array(0 to MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1)(C_WEIGHT_WIDTH - 1 downto 0);
 
@@ -44,7 +24,7 @@ entity acc_mac is
 end entity acc_mac;
 
 architecture rtl of acc_mac is
-    constant N  : natural := MAX_KERNEL_SIZE*MAX_KERNEL_SIZE;   -- 25
+    constant N  : natural := MAX_KERNEL_SIZE*MAX_KERNEL_SIZE;
     constant PW : natural := C_DIN_WIDTH + C_WEIGHT_WIDTH;      -- product width
 
     type t_int_array is array (natural range <>) of integer;
@@ -60,8 +40,7 @@ architecture rtl of acc_mac is
     constant W_SRC_3X3   : t_int_array(0 to 24) :=
                            ( 7, 8,12,13,17, 6, 6, 7, 8,18,11,11,12,13,-1,16,16,17,18,-1,-1,-1,-1,-1,-1);
 
-    -- Order of the products into the tree: subtree A (9), B (9), C (7).
-    -- In 5x5 mode this is only a permutation, so the total sum is unchanged.
+    -- Order of the products into the tree: subtree A (9), B (9), C (7)
     constant TREE_ORDER  : t_int_array(0 to 24) :=
                            ( 5, 0, 1,10, 2, 3,15, 4, 9,      -- A (pixel x)
                              6, 7, 8,11,12,13,16,17,18,      -- B (pixel x+1)
@@ -92,8 +71,7 @@ begin
             w_m(i)   <= din_weight(i) when mode_3x3 = '0' else (others => '0');
         end generate;
 
-        -- Used in 3x3 mode. Where the source index equals i (window B),
-        -- both branches are the same signal and the mux disappears in synthesis.
+        -- Used in 3x3 mode
         gen_use : if ACT_SRC_3X3(i) >= 0 generate
             act_m(i) <= din_act(i)    when mode_3x3 = '0' else din_act(ACT_SRC_3X3(i));
             w_m(i)   <= din_weight(i) when mode_3x3 = '0' else din_weight(W_SRC_3X3(i));
@@ -122,7 +100,7 @@ begin
         end if;
     end process;
 
-    -- Reorder into the subtree groups (wiring only)
+    -- Reorder into the subtree groups
     gen_order : for j in 0 to N - 1 generate
         tree_in(j) <= product_reg(TREE_ORDER(j));
     end generate;

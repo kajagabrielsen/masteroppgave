@@ -1,4 +1,3 @@
---line buffer for 3x3 parallel window
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -7,23 +6,10 @@ use work.conv_package.all;
 -- Line buffer that delivers a 5x5 window.
 --
 -- 5x5 mode: one new pixel per cycle (din), the window moves one column per cycle.
---           Unchanged from the original version.
 --
 -- 3x3 mode: two new pixels per cycle (din = pixel x, din1 = pixel x+1),
 --           the window moves two columns per cycle.
---           One double shift gives exactly the same buffer contents as two
---           single shifts in the original version.
---           acc_mac uses rows 1-3, cols 0-3 of the window (3x4 region):
---           window A (pixel x) = cols 0-2, window B (pixel x+1) = cols 1-3.
---           After the pair (x+2, x+3) is shifted in, x+3 is in col 4,
---           so x is the centre of col 1 and x+1 of col 2.
---           G_ROW_SIZE must be even, so a pixel pair never spans two image rows.
---
--- shift_en (padding at the end of the image) also shifts two steps in 3x3 mode.
--- As in the original, no new pixel enters on shift_en: the newest position
--- keeps its value.
---
--- kernel_mode must only change when the buffer is not shifting.
+
 
 entity line_buffer is
     generic(
@@ -91,7 +77,7 @@ begin
                     end loop;
 
                 else
-                    -- SINGLE SHIFT: as in the original version
+                    -- SINGLE SHIFT
                     row_0(0 to K-2) <= row_0(1 to K-1);
                     row_0(K-1)      <= new0;
 
@@ -110,7 +96,7 @@ begin
     end process;
 
 
-    -- output for generic kernel sizes (unchanged)
+    -- output for generic kernel sizes
     -- row_0 assignment
     dout(K * K - K to K * K - 1) <= row_0;
 

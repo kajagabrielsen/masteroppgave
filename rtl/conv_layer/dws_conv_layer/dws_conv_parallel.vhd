@@ -1,16 +1,8 @@
---parallel
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
--- Depthwise + pointwise convolution.
---
--- Two clocks (from clk_gen):
---   clk     : fast domain (clk_fast). Serializer/bias/req in depthwise_conv and all of pointwise_conv.
---   clk_mac : slow domain (clk_slow). The acc_mac units in depthwise_conv.
---   phase   : from clk_gen, used by the serializer in depthwise_conv.
--- din and din_valid belong to the slow domain.
 
 entity dws_conv is
     generic(

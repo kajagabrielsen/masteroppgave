@@ -1,25 +1,7 @@
---parallel
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
-
---For the depthwise convolution, each input channel has its own set of filter weights
---
--- Two clock domains:
---   clk_mac (slow domain): the acc_mac units.
---            f in 5x5 mode, f/2 in 3x3 mode.
---            In 3x3 mode each acc_mac gives two results per slow cycle (window A and B).
---   clk     (fast domain): serializer, bias, ReLU and requantization. Always f.
---
--- The serializer turns the two results per slow cycle into one result per
--- fast cycle: A in the first fast cycle, B in the second. In 5x5 mode it
--- passes A every cycle. After the serializer everything is as before.
---
--- clk, clk_mac and phase must come from clk_gen (clk = clk_fast).
--- din, din_valid and kernel_mode belong to the slow domain.
--- In 3x3 mode din must hold the 3x4 region (rows 1-3, cols 0-3) for two
--- neighbouring pixels, see acc_mac.
 
 entity depthwise_conv is
     generic(
@@ -93,14 +75,7 @@ begin
     end generate;
 
     ---------------------------------------------------------------------------
-    -- SERIALIZER (fast domain): 2 results per slow cycle -> 1 per fast cycle
-    --
-    -- 3x3 mode: the slow registers update on the fast edges where phase = '1'.
-    --   phase = '0': first fast cycle after a slow edge  -> take window A
-    --   phase = '1': second fast cycle                   -> take window B
-    --   (on this edge the slow domain also updates, but the serializer
-    --    still samples the old, stable value, as every flip-flop does)
-    -- 5x5 mode: clk_mac = clk, so just take A every cycle.
+    -- SERIALIZER : 2 results per slow cycle -> 1 per fast cycle
     ---------------------------------------------------------------------------
     p_serialize : process(clk)
     begin
@@ -120,7 +95,7 @@ begin
     end process;
 
     ---------------------------------------------------------------------------
-    -- FAST DOMAIN: bias, ReLU and requantization (unchanged, but fed by the serializer)
+    -- Bias, ReLU and requantization
     ---------------------------------------------------------------------------
     p_bias :process(clk)
     begin

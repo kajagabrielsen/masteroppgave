@@ -4,15 +4,7 @@ use ieee.numeric_std.all;
 use ieee.math_real.all;
 use work.conv_package.all;
 
--- Self-checking testbench for the double-shift line_buffer.
---
--- Two instances of line_buffer run side by side on the same clock:
---   ref : 5x5 mode, one pixel per shift (the original behaviour)
---   dut : 3x3 mode, two pixels per shift
--- Every pixel pair is given to ref over two cycles and to dut in one cycle.
--- After each pair, the full 25-element window of both must be identical.
--- Pairs are random: new pixels (din_valid), padding shifts (shift_en) or idle.
--- Requires VHDL-2008.
+-- Self-checking testbench for the double-shift line_buffer
 
 entity tb_line_buffer is
 end entity tb_line_buffer;

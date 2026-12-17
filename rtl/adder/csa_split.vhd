@@ -7,24 +7,11 @@ use work.conv_package.all;
 --   din(0..8)   : subtree A (9 inputs)  -> 3x3 window A (pixel x)
 --   din(9..17)  : subtree B (9 inputs)  -> 3x3 window B (pixel x+1)
 --   din(18..24) : subtree C (7 inputs)  -> only used in 5x5 mode
---
--- 5x5 mode: dout0 = A + B + C. Same latency as the old csa
---           (dout0_valid = valid_reg(6)).
--- 3x3 mode: dout0 = A, dout1 = B. Two cycles shorter latency
---           (dout0_valid = valid_reg(4)). The 5x5 combine stages and
---           subtree C are clock-enabled off.
---
--- All carry-save vectors use the full output width W. The CSA arithmetic
--- is then exact modulo 2^W, and the result is correct as long as the
--- final sum fits in W bits (25 * 16384 = 409600 < 2^19 for int8 x int8).
---
--- mode_3x3 must be stable while data is in the pipeline
--- (change mode only between layers, when the pipeline is empty).
 
 entity csa_split is
   generic(
-    G_DIN_WIDTH  : natural;     -- product width, 16 for 8x8
-    G_DOUT_WIDTH : natural      -- accumulator/output width, 20 for 25 x (8x8)
+    G_DIN_WIDTH  : natural;
+    G_DOUT_WIDTH : natural
   );
   port(
     clk         : in  std_logic;

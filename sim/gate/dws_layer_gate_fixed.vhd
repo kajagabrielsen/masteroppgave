@@ -1,22 +1,7 @@
 -- ===========================================================================
--- dws_layer_gate: VHDL-wrapper for gate-level-simulering.
---
--- Pakker array-portene fra testbenken inn i flate busser og kobler dem til
--- Verilog-wrapperen dws_layer_km_bus_wrap, som igjen instansierer den
--- syntetiserte netlisten (dws_layer.v). Netlistens portnavn (din_0_,
--- point_weight_13__4_ ...) er ikke lovlige VHDL-navn, derfor mellomleddet
--- i Verilog.
---
--- Hierarki: dut (denne) -> u_bus (Verilog-wrapper) -> u_dut (netlisten)
--- VARIANT 1 (plain 3x3 design, not reconfigurable):
---   * The netlist has no kernel_mode port. The kernel_mode input below is
---     kept only so that the gate testbenches can be used unchanged; it is
---     not connected.
---   * The netlist has 9 depthwise weights per channel (72 in total). This
---     wrapper takes the same 200 weights (8 x 5x5) as the other variants and
---     passes on the centre 3x3 of each kernel, index ch*25 + (r+1)*5 + (c+1).
---     These are exactly the weights the reconfigurable designs use in 3x3
---     mode (and the same as stim_depth_weight_3x3 in tb_stim_pkg).
+-- dws_layer_gate: VHDL wrapper for gate-level simulation of the fixed 3x3
+-- design.
+-- Hierarchy: dut (this) -> u_bus (Verilog wrapper) -> u_dut (netlist)
 -- ===========================================================================
 library ieee;
 use ieee.std_logic_1164.all;

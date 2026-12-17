@@ -1,10 +1,8 @@
---baseline
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.conv_package.all;
 
---For the depthwise convolution, each input channel has its own set of filter weights
 
 entity depthwise_conv is
     generic(
@@ -57,7 +55,7 @@ begin
                 din_act => din(i),
                 din_weight => weight(i*MAX_KERNEL_SIZE*MAX_KERNEL_SIZE to (i+1)*MAX_KERNEL_SIZE*MAX_KERNEL_SIZE - 1),
                 dout_valid => mac_valid(i),
-                dout => mac_dout(i)         --so this is 8 mac results (a mac result is just a number), one for each channel
+                dout => mac_dout(i)
             );
 
 
@@ -116,7 +114,6 @@ begin
             );
     end generate gen_req;
 
-    --dout_valid <= all_valid(req_dout_valid);
     dout_valid <= req_dout_valid(0);
 
 end architecture rtl;

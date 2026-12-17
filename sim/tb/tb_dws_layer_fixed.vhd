@@ -7,31 +7,11 @@ use std.env.all;
 use work.conv_package.all;
 use work.tb_stim_pkg.all;
 
--- RTL testbench for the PLAIN 3x3 dws_layer (variant 1, not reconfigurable).
---
--- Same as tb_dws_layer, but: the DUT has no kernel_mode port, the depthwise
--- weight port has 9 weights per channel (stim_depth_weight_3x3, the centre
--- 3x3 of the shared 5x5 kernels), and only 3x3 frames are run. The expected
--- output is the same ref_output(KERNEL_3X3) as for the other variants.
---
---
--- Stimulus (image, weights, bias, requant scales) and the reference model come
--- from tb_stim_pkg, so every testbench (RTL and gate level) uses exactly the
--- same values. Only the random gaps in din_valid are made here, also from
--- fixed seeds.
---
--- G_TEST selects what is run:
---   0 : 5x5 only
---   1 : 3x3 only
---   2 : mode switching: 5x5 -> 3x3 -> 5x5 -> 3x3
--- e.g.  xrun ... -top tb_dws_layer -generic "tb_dws_layer:G_TEST=>2"
---
--- The requant scales depend on the mode, so they are switched together with
--- kernel_mode (only between frames, when the pipeline is empty).
+-- RTL testbench for the fixed 3x3 dws_layer
 
 entity tb_dws_layer is
     generic(
-        G_TEST : natural := 1   -- only 3x3 is supported here
+        G_TEST : natural := 1
     );
 end entity;
 
@@ -165,7 +145,6 @@ p_stimulus : process
     variable n_idle  : natural := 0;
     variable n_sent  : natural := 0;
 
-    -- din_valid lav i n sykluser. din holder forrige verdi (endres ikke).
     procedure insert_gap(n : natural) is
     begin
         din_valid <= '0';
@@ -182,7 +161,6 @@ p_stimulus : process
         for row in 0 to N-1 loop
             for col in 0 to N-1 loop
 
-                -- Tilfeldig pause foer denne pikselen
                 uniform(seed1, seed2, rnd);
                 if rnd < real(C_GAP_PERCENT) / 100.0 then
                     uniform(seed1, seed2, rnd);
@@ -263,7 +241,7 @@ end process;
 
 
     ---------------------------------------------------------------------------
-    -- STIMULUS STATISTICS (written once at the start)
+    -- STIMULUS STATISTICS
     ---------------------------------------------------------------------------
     p_stats : process
         variable zeros, sum : natural := 0;
@@ -301,8 +279,6 @@ end process;
 
     ---------------------------------------------------------------------------
     -- REFERANSESJEKK
-    -- Forventet utgang kommer fra tb_stim_pkg (begge moduser). Hvert bilde
-    -- sjekkes mot modusen det ble sendt i. Utgangene leses paa fallende flanke.
     ---------------------------------------------------------------------------
     p_ref_check : process
         variable p, y, x    : natural := 0;
