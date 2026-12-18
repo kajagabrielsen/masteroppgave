@@ -6,6 +6,15 @@
 !/rtl/
 !/sim/
 
+# Tcl scripts
+!/synth/
+/synth/**
+!/synth/**/
+!/synth/**/*.tcl
+
+# UPF files
+!/synth/**/*.upf
+
 # Inside rtl and sim: only keep VHDL files
 /rtl/**
 /sim/**
