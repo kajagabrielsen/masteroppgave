@@ -6,11 +6,12 @@ The code implements a depthwise separable convolution (DSC) layer with a 32Ã—32Ã
 
 ## Repository structure
 
-| Folder      | Contents                                          |
-|-------------|---------------------------------------------------|
-| `rtl/`      | Synthesizable VHDL for all designs                |
-| `sim/tb/`   | Testbenches for RTL simulation                    |
-| `sim/gate/` | Testbenches for gate-level simulation             |
+| Folder      | Contents                                                                                                    |
+|-------------|-------------------------------------------------------------------------------------------------------------|
+| `rtl/`      | Synthesizable VHDL for all designs                                                                          |
+| `sim/tb/`   | Testbenches for RTL simulation                                                                              |
+| `sim/gate/` | Testbenches for gate-level simulation                                                                       |
+| `synth/`    | Scripts for synthesis, power and timing analysis (TCL), and power intent for the low-voltage analysis (UPF) |
 
 ## Designs
 
@@ -25,4 +26,6 @@ The code implements a depthwise separable convolution (DSC) layer with a 32Ã—32Ã
 - Simulation: Cadence Xcelium
 - Synthesis: Cadence Genus
 - Power analysis: Cadence Joules
-- Technology: ASAP7 7 nm predictive PDK, 0.7 V, 1 GHz
+- Technology: ASAP7 7 nm, 0.7 V, 1 GHz (0.30â€“0.50 V in the slow clock domain for the low-voltage analysis of the parallel design)
+
+Netlists and reports files are not included. The gate-level testbenches and the power and timing scripts therefore require a netlist synthesized from the RTL.

@@ -16,6 +16,8 @@
 !/synth/**/*.upf
 /**/tests/
 
+/synth/work/
+
 
 # Inside rtl and sim: only keep VHDL files
 /rtl/**
